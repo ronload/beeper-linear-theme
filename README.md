@@ -101,27 +101,27 @@ Mac app uses.
 The repo contains no Linear code. The scripts in `tools/` read the bundle from
 your own Linear desktop app's cache.
 
-Requires the Linear desktop app, Node, Python 3, and `brotli`
-(`brew install brotli`). Open Linear first so its cache holds the current
-bundle.
+Requires the Linear desktop app and Node 22.18+ or 24.2+. The tools are
+TypeScript that Node runs directly, with nothing to install. Open Linear first
+so its cache holds the current bundle.
 
 ```sh
 cd tools
 
 # 1. Pull Linear's startup bundles out of the cache.
-python3 -I extract_cache.py /tmp/linear-bundles 'startup-entry\.[^/]*\.js$'
+node extract-cache.ts /tmp/linear-bundles 'startup-entry\.[^/]*\.js$'
 
 # 2. Pick the bundle that contains the generator (newest first).
 ls -t $(grep -l 'generateTheme=' /tmp/linear-bundles/*.js)
 
 # 3. Regenerate every palette into ../palettes.
-node generate.js /tmp/linear-bundles/startup-entry.<hash>.js
+node generate.ts /tmp/linear-bundles/startup-entry.<hash>.js
 ```
 
-`generate.js` finds the generator by code shape, not by minified names, so it
+`generate.ts` finds the generator by code shape, not by minified names, so it
 should survive normal releases. The preset inputs are hardcoded from Linear's
 source as of December 2026; if Linear adds or changes presets, update `PRESETS`
-in `generate.js`. Options: `--format LCH` for LCH output, `--no-retina` for 1x
+in `generate.ts`. Options: `--format LCH` for LCH output, `--no-retina` for 1x
 displays.
 
 ## Verifying against the running app
@@ -129,18 +129,18 @@ displays.
 Linear refuses to start with `--remote-debugging-port`, so the live values are
 read through its built-in DevTools:
 
-1. Copy `tools/probe.js` (`pbcopy < tools/probe.js`).
+1. Copy the snapshot snippet: `node tools/probe.ts`.
 2. In Linear: View > Toggle Developer Tools > Console, paste, press Enter.
 3. Save the result: `pbpaste > /tmp/live.json`.
 4. Extract the name mapping and compare:
 
 ```sh
 cd tools
-python3 -I extract_cache.py /tmp/linear-mapping 'ThemeProvider[^/]*\.js$'
-node compare.js /tmp/linear-bundles/startup-entry.<hash>.js /tmp/live.json /tmp/linear-mapping dark
+node extract-cache.ts /tmp/linear-mapping 'ThemeProvider[^/]*\.js$'
+node compare.ts /tmp/linear-bundles/startup-entry.<hash>.js /tmp/live.json /tmp/linear-mapping dark
 ```
 
-`compare.js` exits non-zero if any mapped color differs. Pass the preset you
+`compare.ts` exits non-zero if any mapped color differs. Pass the preset you
 use in Linear as the last argument.
 
 ## License

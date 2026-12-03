@@ -1,44 +1,57 @@
-#!/usr/bin/env node
-// Compare a live snapshot from probe.js with the generator output.
+// Compare a live snapshot from probe.ts with the generator output.
 //
 // Usage:
-//   node compare.js <startup-entry.js> <live.json> <mappingDir> [preset]
+//   node compare.ts <startup-entry.js> <live.json> <mappingDir> [preset]
 //
 // mappingDir holds Linear JS files that map semantic names to the hashed
 // StyleX variables (e.g. bgBase -> --sx-1ubxoo9). The ThemeProvider.*.js
 // chunks from the cache work:
-//   python3 -I extract_cache.py <mappingDir> 'ThemeProvider[^/]*\.js$'
+//   node extract-cache.ts <mappingDir> 'ThemeProvider[^/]*\.js$'
 
-const fs = require("fs");
-const path = require("path");
-const { PRESETS, loadGenerator } = require("./generate.js");
+import fs from "node:fs";
+import path from "node:path";
+import { loadGenerator, resolveInput, type Theme } from "./generate.ts";
+
+interface LiveRule {
+  selector: string;
+  vars: Record<string, string>;
+}
+
+interface Candidate {
+  label: string;
+  theme: Theme;
+}
+
+interface Score {
+  same: number;
+  unmapped: number;
+  skipped: number;
+  diffs: string[];
+}
 
 const [bundlePath, livePath, mappingDir, preset = "dark"] = process.argv.slice(2);
 if (!bundlePath || !livePath || !mappingDir) {
-  console.error("usage: node compare.js <startup-entry.js> <live.json> <mappingDir> [preset]");
+  console.error("usage: node compare.ts <startup-entry.js> <live.json> <mappingDir> [preset]");
   process.exit(1);
 }
 
 const lib = loadGenerator(bundlePath);
-const live = JSON.parse(fs.readFileSync(livePath, "utf8"));
+const live = JSON.parse(fs.readFileSync(livePath, "utf8")) as { rules: LiveRule[] };
 
-const varToName = {};
+const varToName: Record<string, string> = {};
 for (const f of fs.readdirSync(mappingDir)) {
   const text = fs.readFileSync(path.join(mappingDir, f), "utf8");
   for (const m of text.matchAll(/([A-Za-z0-9_]+):`var\((--sx-[a-z0-9]+)\)`/g)) varToName[m[2]] ||= m[1];
 }
 
-const input = { ...PRESETS[preset] };
-for (const key of ["base", "accent"]) {
-  if (typeof input[key] === "string") input[key] = lib.color.fromCss(input[key]);
-}
-const themes = {
+const input = resolveInput(lib, preset);
+const themes: Record<string, Theme> = {
   RGB: lib.gen.generateTheme({ ...input, colorFormat: "RGB" }),
   LCH: lib.gen.generateTheme({ ...input, colorFormat: "LCH" }),
 };
 
 // Each nested theme-provider block corresponds to one derived theme.
-const derivedOf = (t) => ({
+const derivedOf = (t: Theme): Record<string, Theme> => ({
   base: t,
   sidebar: t.sidebarTheme(),
   elevated: t.elevatedTheme(),
@@ -50,18 +63,19 @@ const derivedOf = (t) => ({
   "sidebar.menu": t.sidebarTheme().menuTheme(),
   "elevated.elevated": t.elevatedTheme().elevatedTheme(),
 });
-const candidates = [];
+const candidates: Candidate[] = [];
 for (const [format, t] of Object.entries(themes)) {
   for (const [name, d] of Object.entries(derivedOf(t))) candidates.push({ label: `${name} (${format})`, theme: d });
 }
 
-function score(vars, theme) {
+function score(vars: Record<string, string>, theme: Theme): Score {
   let same = 0, unmapped = 0, skipped = 0;
-  const diffs = [];
+  const diffs: string[] = [];
   for (const [hash, value] of Object.entries(vars)) {
     const name = varToName[hash];
     if (!name) { unmapped++; continue; }
-    const expected = theme.color[name] ?? (typeof theme[name] === "string" ? theme[name] : undefined);
+    const own = theme[name];
+    const expected = theme.color[name] ?? (typeof own === "string" ? own : undefined);
     if (expected === undefined) { skipped++; continue; }
     if (expected === value) same++;
     else diffs.push(`  ${name}: live ${value}, generated ${expected}`);
@@ -70,6 +84,10 @@ function score(vars, theme) {
 }
 
 const bgVar = Object.keys(varToName).find((k) => varToName[k] === "bgBase");
+if (!bgVar) {
+  console.error(`no bgBase mapping found in ${mappingDir}`);
+  process.exit(1);
+}
 let failures = 0;
 for (const rule of live.rules) {
   const liveBg = rule.vars[bgVar];
