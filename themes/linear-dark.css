@@ -1,0 +1,186 @@
+/*
+ * Linear Dark for Beeper Desktop (written against Beeper 4.3.366)
+ *
+ * Colors come from Linear's own theme generator (default "Dark" preset:
+ * base lch(5.52 0.4 272), accent lch(47.92 59.30 288.42), contrast 27),
+ * verified against the CSS variables of the running Linear app.
+ *
+ * Only applies in dark mode. Beeper drives dark mode from
+ * prefers-color-scheme, so light mode keeps Beeper's own colors.
+ *
+ * The rules target both :root and body because body.theme-monochrome
+ * redefines several variables on <body>. The doubled :root raises
+ * specificity above Beeper's own dark-mode rules.
+ */
+
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme="light"]),
+  :root:root:not([data-theme="light"]) body {
+    /* ---- Linear Dark tokens ---- */
+    --linear-bg-sub: #09090a;              /* sidebar, window frame */
+    --linear-bg-base: #111212;             /* main content panel */
+    --linear-bg-base-hover: #191a1b;
+    --linear-bg-shade: #151617;
+    --linear-bg-focus: #222223;
+    --linear-bg-elevated: #19191b;         /* popovers, cards */
+    --linear-bg-menu: #202022;             /* menus, modals */
+    --linear-bg-menu-hover: #28282a;
+    --linear-bg-menu-focus: #313233;
+    --linear-bg-selected-border: #2b2d4b;
+    --linear-sidebar-active: #222325;      /* selected sidebar row */
+    --linear-control: #1b1b1c;
+    --linear-control-hover: #242526;
+    --linear-bubble: #232324;              /* Linear conversationBubbleBg */
+    --linear-composer: #09090a;            /* Linear conversationComposerBg */
+
+    --linear-border: #232325;
+    --linear-border-faint: #1a1b1d;
+    --linear-border-solid: #27282a;
+    --linear-border-thin: #2c2d2f;
+    --linear-border-solid-thin: #3f4042;
+    --linear-border-strong: #727376;
+    --linear-border-strong-hover: #88898c;
+    --linear-border-alpha: #ffffff17;
+    --linear-border-faint-alpha: #ffffff0b;
+    --linear-border-solid-alpha: #ffffff1d;
+
+    --linear-label-title: #ffffff;
+    --linear-label-base: #e2e3e5;
+    --linear-label-muted: #949597;
+    --linear-label-faint: #565658;
+    --linear-label-link: #6f7ffe;
+
+    --linear-accent: #5e69d1;
+    --linear-accent-hover: #6974e1;
+    --linear-accent-label: #fefeff;
+
+    --linear-red: #f34e52;
+    --linear-red-text: #ff8583;
+    --linear-green-text: #3de261;
+    --linear-overlay: #00000066;
+    --linear-scrollbar: #575759;
+
+    /* ---- Layout surfaces ---- */
+    --left-pane-bg: var(--linear-bg-sub);
+    --transparency-main-window-bg: var(--linear-bg-sub);
+
+    /* ---- Design system layer (--semantic-colors-* read these) ---- */
+    --appearance-color-bg-primary: var(--linear-bg-base);
+    --appearance-color-bg-secondary: var(--linear-bg-sub);
+    --appearance-color-bg-primary-elevated: var(--linear-bg-elevated);
+    --appearance-color-bg-secondary-elevated: var(--linear-bg-menu);
+
+    --appearance-color-border: var(--linear-border-alpha);
+    --appearance-color-border-secondary: var(--linear-border-faint-alpha);
+    --appearance-color-border-tertiary: var(--linear-border-faint-alpha);
+    --appearance-color-border-emphasis: var(--linear-border-strong);
+
+    --appearance-color-text-primary: var(--linear-label-base);
+    --appearance-color-text-secondary: var(--linear-label-muted);
+    --appearance-color-text-tertiary: var(--linear-label-faint);
+    --appearance-color-text-quaternary: var(--linear-border-solid-thin);
+    --appearance-color-text-danger: var(--linear-red-text);
+    --appearance-color-bg-fill-danger: var(--linear-red);
+
+    /* Accent ("main") palette */
+    --main-dark-bg-fill-main: var(--linear-accent);
+    --main-dark-bg-fill-main-pressed: var(--linear-accent-hover);
+    --main-dark-bg-fill-main-disabled: color-mix(in srgb, var(--linear-accent) 50%, transparent);
+    --main-dark-bg-fill-main-muted: color-mix(in srgb, var(--linear-accent) 18%, transparent);
+    --main-dark-bg-fill-main-muted-pressed: color-mix(in srgb, var(--linear-accent) 26%, transparent);
+    --main-dark-bg-surface-main: color-mix(in srgb, var(--linear-accent) 10%, transparent);
+    --main-dark-border: color-mix(in srgb, var(--linear-accent) 30%, transparent);
+    --main-dark-border-emphasis: var(--linear-accent);
+    --main-dark-text: var(--linear-label-link);
+    --main-dark-text-disabled: color-mix(in srgb, var(--linear-label-link) 50%, transparent);
+    --main-dark-text-on-main: var(--linear-accent-label);
+
+    /* ---- Legacy layer ---- */
+    --color-bg: var(--linear-bg-base);
+    --color-fg: var(--linear-label-base);
+    --color-primary: var(--linear-accent);
+    --color-brand: var(--linear-accent);
+    --app-focus-ring: var(--linear-accent);
+
+    --color-surface: var(--linear-bg-base);
+    --color-surface-dim: var(--linear-bg-sub);
+    --color-on-surface: var(--linear-label-base);
+    --color-primary-container: var(--linear-bg-elevated);
+    --color-secondary-container: var(--linear-bubble);
+    --color-tertiary-container: var(--linear-composer);
+    --color-container-content-base-1: var(--linear-label-muted);
+    --color-container-inside-secondary-container: var(--linear-border-thin);
+    --color-outline: var(--linear-border-solid-thin);
+    --color-outline-variant: var(--linear-bg-selected-border);
+    --color-highlight-reaction: var(--linear-bg-selected-border);
+    --color-scrim: var(--linear-overlay);
+    --color-overlay-modal: var(--linear-overlay);
+
+    --color-background-selected: var(--linear-sidebar-active);
+    --color-background-selected-primary: var(--linear-accent);
+    --color-background-grouped: var(--linear-bg-elevated);
+    --color-background-grouped-weak: var(--linear-bg-base);
+    --color-background-elevated: var(--linear-bg-menu);
+    --color-background-elevated-hover: var(--linear-bg-menu-hover);
+    --color-background-menu-opaque: var(--linear-bg-menu);
+    --color-background-menu-option-hover: var(--linear-bg-menu-focus);
+    --color-background-input: var(--linear-control);
+    --color-background-message-bubble-received: var(--linear-bubble);
+
+    --color-background-button-primary: var(--linear-accent);
+    --color-background-button-primary-active: var(--linear-accent-hover);
+    --color-background-button-primary-disabled: color-mix(in srgb, var(--linear-accent) 50%, transparent);
+    --color-background-button-secondary: var(--linear-control-hover);
+    --color-background-button-secondary-active: var(--linear-border-thin);
+    --color-background-button-secondary-disabled: var(--linear-control);
+
+    --color-background-scrollbar: var(--linear-scrollbar);
+    --color-background-scrollbar-hover: var(--linear-border-strong);
+
+    --color-border-neutrals: var(--linear-border);
+    --color-border-neutrals-weak: var(--linear-border-faint);
+    --color-border-input: var(--linear-border-solid);
+    --color-border-input-active: var(--linear-border-solid-thin);
+    --color-border-translucent: var(--linear-border-alpha);
+    --color-border-translucent-strong: var(--linear-border-solid-alpha);
+    --color-border-translucent-weak: var(--linear-border-faint-alpha);
+
+    --color-text-neutrals: var(--linear-label-base);
+    --color-text-neutrals-weak: var(--linear-label-muted);
+    --color-text-neutrals-subtle: var(--linear-label-faint);
+    --color-text-primary: var(--linear-label-base);
+    --color-text-secondary: var(--linear-label-muted);
+    --color-text-tertiary: var(--linear-label-faint);
+    --color-text-info: var(--linear-label-link);
+    --color-text-danger: var(--linear-red-text);
+    --color-text-success: var(--linear-green-text);
+
+    --color-icon-neutrals: var(--linear-label-muted);
+    --color-icon-neutrals-strong: var(--linear-label-base);
+    --color-icon-neutrals-weak: var(--linear-label-faint);
+
+    /* Legacy gray ramp, still referenced directly by a few components */
+    --color-base-gray-10: var(--linear-bg-base);
+    --color-base-gray-20: var(--linear-bg-shade);
+    --color-base-gray-30: var(--linear-bg-elevated);
+    --color-base-gray-40: var(--linear-bubble);
+    --color-base-gray-50: var(--linear-border-solid);
+    --color-base-gray-60: var(--linear-border-thin);
+    --color-base-gray-70: var(--linear-border-solid-thin);
+    --color-base-gray-80: var(--linear-label-faint);
+    --color-base-gray-90: var(--linear-border-strong);
+    --color-base-gray-100: var(--linear-border-strong-hover);
+    --color-base-gray-110: var(--linear-label-muted);
+    --color-base-gray-120: var(--linear-label-base);
+  }
+
+  /*
+   * The composer send button is disabled while the draft is empty, and
+   * Beeper paints that state with --color-outline (a neutral gray). Keep it
+   * on brand with a dimmed accent instead, like the other disabled primary
+   * buttons above.
+   */
+  :root:not([data-theme="light"]) button.BrandSendButton-module__container:disabled {
+    background: color-mix(in srgb, var(--linear-accent) 50%, transparent);
+  }
+}
