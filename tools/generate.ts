@@ -58,8 +58,14 @@ export interface Palette {
   preset: string;
   input: ThemeInput;
   isDark: boolean;
+  // Main content theme.
   color: Record<string, string>;
+  // Sidebar theme (Linear's left navigation).
   sidebar: Record<string, string>;
+  // Raised surfaces such as popovers and cards.
+  elevated: Record<string, string>;
+  // Menus and dialogs.
+  menu: Record<string, string>;
 }
 
 // Preset inputs, copied from the theme switch in Linear's startup-root bundle
@@ -144,6 +150,8 @@ export function buildPalette(lib: ThemeLib, name: string, format: ColorFormat = 
     isDark: theme.isDark,
     color: theme.color,
     sidebar: theme.sidebarTheme().color,
+    elevated: theme.elevatedTheme().color,
+    menu: theme.menuTheme().color,
   };
 }
 
